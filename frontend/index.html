@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/logo-mark.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0D2240" />
+    <meta name="description" content="InmoMind AI — Gestión inmobiliaria inteligente. Encuentra alquileres y anticréticos verificados en La Paz y El Alto con IA, mapas y recorridos 360°." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>InmoMind AI · Gestión inmobiliaria inteligente</title>
+    <style>
+      /* Pantalla de carga inicial (se muestra antes de que cargue React) */
+      #splash {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+        background: radial-gradient(60% 50% at 50% 40%, #142c51 0%, #071e3e 70%);
+        transition: opacity .45s ease, visibility .45s ease;
+      }
+      #splash.hide { opacity: 0; visibility: hidden; }
+      #splash .ring { position: relative; width: 148px; height: 148px; display: grid; place-items: center; }
+      #splash .ring::before {
+        content: ''; position: absolute; inset: 0; border-radius: 50%;
+        border: 3px solid rgba(21,152,181,.18); border-top-color: #e86a17; border-right-color: #1598b5;
+        animation: splash-spin 1.1s linear infinite;
+      }
+      #splash img { width: 112px; height: 112px; border-radius: 26px; animation: splash-pulse 1.6s ease-in-out infinite; }
+      #splash .name { font: 800 26px "Plus Jakarta Sans", system-ui, sans-serif; color: #fff; letter-spacing: -.02em; }
+      #splash .name b { color: #e86a17; }
+      #splash .tag { margin-top: -14px; font: 600 11px "Plus Jakarta Sans", system-ui, sans-serif; color: #9ddeec; letter-spacing: .16em; text-transform: uppercase; }
+      @keyframes splash-spin { to { transform: rotate(360deg); } }
+      @keyframes splash-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(.94); } }
+      @media (prefers-reduced-motion: reduce) { #splash .ring::before, #splash img { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="splash" role="status" aria-label="Cargando InmoMind AI">
+      <div class="ring"><img src="/logo-mark.png" alt="InmoMind AI" /></div>
+      <div class="name">InmoMind <b>AI</b></div>
+      <div class="tag">Gestión inmobiliaria inteligente</div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

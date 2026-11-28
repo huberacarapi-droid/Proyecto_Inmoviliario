@@ -1,0 +1,72 @@
+# InmoMind AI — stack completo: PostgreSQL + API NestJS + Frontend React (Nginx)
+# Uso:  docker compose up -d --build   →   docker compose exec backend npm run seed:prod
+name: inmomind-ai
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-inmomind}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-inmomind_dev_2026}
+      POSTGRES_DB: ${DB_NAME:-inmomind}
+      TZ: America/La_Paz
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-inmomind} -d ${DB_NAME:-inmomind}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      NODE_ENV: production
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-inmomind}
+      DB_PASSWORD: ${DB_PASSWORD:-inmomind_dev_2026}
+      DB_NAME: ${DB_NAME:-inmomind}
+      DB_SYNC: ${DB_SYNC:-true}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+    ports:
+      - "${API_PORT:-3000}:3000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${PUBLIC_API_URL:-http://localhost:3000/api}
+        VITE_FILES_URL: ${PUBLIC_FILES_URL:-http://localhost:3000}
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+  # Administrador web de base de datos (opcional): http://localhost:5050
+  pgadmin:
+    image: dpage/pgadmin4:8
+    profiles: ["tools"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@inmomind.bo
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
+  uploads:
